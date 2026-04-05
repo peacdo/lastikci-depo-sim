@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react'
+import { memo, Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Lighting } from './effects/Lighting'
 import { WarehouseGrid } from './effects/Grid'
@@ -8,6 +8,9 @@ import { ForkliftModel } from './models/ForkliftModel'
 import { DockModel } from './models/DockModel'
 import { Camera } from './Camera'
 import { useSimulationStore } from '../store/simulationStore'
+
+// Preload all GLTF models
+import './models/useModels'
 
 /**
  * Statik sahne: raflar, zemin, ışıklar — sadece warehouse rebuild'de değişir.
@@ -94,7 +97,9 @@ export function Scene() {
     >
       <color attach="background" args={['#b4cde6']} />
       <fog attach="fog" args={['#b4cde6', 120, 300]} />
-      <SceneContent />
+      <Suspense fallback={null}>
+        <SceneContent />
+      </Suspense>
     </Canvas>
   )
 }
