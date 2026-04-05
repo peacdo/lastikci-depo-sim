@@ -1,8 +1,9 @@
-import { useRef } from 'react'
+import { useRef, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Text } from '@react-three/drei'
+import { Text, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import type { Dock } from '../../engine/entities/Dock'
+import { MODEL_PATHS } from './useModels'
 
 interface DockModelProps {
   dock: Dock
@@ -17,6 +18,19 @@ export function DockModel({ dock, warehouseWidth }: DockModelProps) {
   const posZ = dock.z
   const platformRef = useRef<THREE.Mesh>(null)
   const truckRef = useRef<THREE.Group>(null)
+
+  const { scene } = useGLTF(MODEL_PATHS.truck)
+  const truckModel = useMemo(() => {
+    const clone = scene.clone()
+    clone.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) {
+        const mesh = child as THREE.Mesh
+        mesh.castShadow = true
+        mesh.receiveShadow = true
+      }
+    })
+    return clone
+  }, [scene])
 
   useFrame(() => {
     const hasTruck = dock.hasTruck
@@ -37,16 +51,14 @@ export function DockModel({ dock, warehouseWidth }: DockModelProps) {
         <meshStandardMaterial color="#3b82f6" metalness={0.3} roughness={0.7} />
       </mesh>
 
-      {/* Kamyon — useFrame ile toggle */}
-      <group ref={truckRef} position={[0, 0, -3]} visible={false}>
-        <mesh position={[0, 1.5, -2]}>
-          <boxGeometry args={[2.4, 2.8, 6]} />
-          <meshStandardMaterial color="#374151" metalness={0.4} roughness={0.5} />
-        </mesh>
-        <mesh position={[0, 1.2, 1.5]}>
-          <boxGeometry args={[2.2, 2, 2]} />
-          <meshStandardMaterial color="#1e40af" metalness={0.3} roughness={0.6} />
-        </mesh>
+      {/* Kamyon — Kenney delivery: 1.5x2.5x3.25, Y min=-1.0 */}
+      <group ref={truckRef} position={[0, 0, -5]} visible={false}>
+        <primitive
+          object={truckModel}
+          scale={[2.5, 2.5, 2.5]}
+          position={[0, 2.5, 0]}
+          rotation={[0, Math.PI, 0]}
+        />
       </group>
 
       {/* Dock etiketi */}
